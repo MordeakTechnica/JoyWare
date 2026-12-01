@@ -138,6 +138,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
   private let m_backgroundOpacity: Float;
   private let m_delayedOpenPending: Bool;
   private let m_delayedOpenGeneration: Int32;
+  private let m_lastSicknessCount: Int32;
 
   // Retrieve the single HUD system instance managed by the game.
   public static func GetInstance(game: GameInstance) -> ref<MordeakCyberwareHUDSystem> {
@@ -153,6 +154,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
   // Start combat and settings listeners when the game session becomes ready.
   private cb func OnSessionReady(event: ref<GameSessionEvent>) -> Void {
     this.Hide();
+    this.m_lastSicknessCount = -1;
     this.UnregisterCombatListener();
     this.RegisterCombatListener();
 
@@ -167,10 +169,11 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     this.OnHudBackgroundColorChanged(questsSystem.GetFact(n"mordeak_dollchip_hud_background_color"));
     this.OnHudOpacityChanged(questsSystem.GetFact(n"mordeak_dollchip_hud_opacity"));
     if IsNegotiableAffectionAvailable() {
+      this.m_lastSicknessCount = questsSystem.GetFact(n"na_sick_count");
       questsSystem.RegisterListener(n"na_active", this, n"OnNASceneChanged");
       questsSystem.RegisterListener(n"na_ponc_active", this, n"OnNASceneChanged");
       questsSystem.RegisterListener(n"na_sick", this, n"OnSicknessChanged");
-      questsSystem.RegisterListener(n"na_sick_count", this, n"OnSicknessChanged");
+      questsSystem.RegisterListener(n"na_sick_count", this, n"OnSicknessCountChanged");
       questsSystem.RegisterListener(n"na_f2find", this, n"OnSicknessChanged");
       questsSystem.RegisterListener(n"na_rawdog_tier", this, n"OnSicknessChanged");
       questsSystem.RegisterListener(n"na_velvettouch_tier", this, n"OnSicknessChanged");
@@ -270,6 +273,33 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
       let player: ref<PlayerPuppet> = playerSystem.GetLocalPlayerControlledGameObject() as PlayerPuppet;
       this.Refresh(player);
     }
+    return true;
+  }
+
+  // Refresh infection data and auto-open after 8 seconds when sickness reaches 30% (6) or 60% (12).
+  public cb func OnSicknessCountChanged(value: Int32) -> Bool {
+    let previousCount: Int32 = this.m_lastSicknessCount;
+    this.m_lastSicknessCount = value;
+
+    let playerSystem = GameInstance.GetPlayerSystem(this.GetGameInstance());
+    if !IsDefined(playerSystem) {
+      return true;
+    }
+
+    let player: ref<PlayerPuppet> = playerSystem.GetLocalPlayerControlledGameObject() as PlayerPuppet;
+    if !IsDefined(player) {
+      return true;
+    }
+
+    if this.m_isOpen {
+      this.Refresh(player);
+      return true;
+    }
+
+    if value != previousCount && (value == 6 || value == 12) {
+      this.ScheduleDelayedOpen(player);
+    }
+
     return true;
   }
 
@@ -402,7 +432,36 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     this.ScheduleDialogueCheck(player, generation);
   }
 
-  // Open only when the player has DollChip equipped and is out of combat, dialogue, and NA scenes.
+  // Schedule an automatic HUD open after 8 seconds for 30% and 60% infection milestones.
+  private func ScheduleDelayedOpen(player: ref<PlayerPuppet>) -> Void {
+    if !IsDefined(player) || this.m_isOpen || this.m_delayedOpenPending {
+      return;
+    }
+
+    if DollChipFact.GetTier(player) <= 0 {
+      return;
+    }
+
+    if player.IsInCombat() || MordeakCyberwareHUDSystem.IsHUDRestricted(player) {
+      return;
+    }
+
+    if !IsDefined(this.m_canvas) && !MordeakCyberwareHUDSystem.EnsureWidgets(player.GetGame()) {
+      FTLog("[MordeakTechnica] PlayMate HUD popup could not be created.");
+      return;
+    }
+
+    this.m_delayedOpenPending = true;
+    this.m_delayedOpenGeneration += 1;
+    let callback: ref<MordeakHUDOpenCallback> = new MordeakHUDOpenCallback();
+    callback.m_hudSystem = this;
+    callback.m_player = player;
+    callback.m_generation = this.m_delayedOpenGeneration;
+    GameInstance.GetDelaySystem(player.GetGame()).DelayCallback(callback, 8.0, false);
+    this.ScheduleDialogueCheck(player, this.m_delayedOpenGeneration);
+  }
+
+  // Open immediately when the player has DollChip equipped and is out of combat, dialogue, and NA scenes.
   public static func Open(player: ref<PlayerPuppet>) -> Bool {
     if !IsDefined(player) {
       return false;
@@ -426,21 +485,6 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     if !IsDefined(hudSystem.m_canvas) && !MordeakCyberwareHUDSystem.EnsureWidgets(player.GetGame()) {
       FTLog("[MordeakTechnica] PlayMate HUD popup could not be created.");
       return false;
-    }
-
-    let sicknessCount: Int32 = MordeakCyberwareHUDSystem.GetSicknessCount(player.GetGame());
-    if sicknessCount == 6 || sicknessCount == 12 {
-      if !hudSystem.m_delayedOpenPending {
-        hudSystem.m_delayedOpenPending = true;
-        hudSystem.m_delayedOpenGeneration += 1;
-        let callback: ref<MordeakHUDOpenCallback> = new MordeakHUDOpenCallback();
-        callback.m_hudSystem = hudSystem;
-        callback.m_player = player;
-        callback.m_generation = hudSystem.m_delayedOpenGeneration;
-        GameInstance.GetDelaySystem(player.GetGame()).DelayCallback(callback, 8.0, false);
-        hudSystem.ScheduleDialogueCheck(player, hudSystem.m_delayedOpenGeneration);
-      }
-      return true;
     }
 
     hudSystem.m_delayedOpenPending = false;
@@ -472,7 +516,14 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     }
 
     this.m_delayedOpenPending = false;
-    if !IsDefined(player) {
+    if !IsDefined(player) || player.IsInCombat() || MordeakCyberwareHUDSystem.IsHUDRestricted(player) || DollChipFact.GetTier(player) <= 0 {
+      this.Hide();
+      return;
+    }
+
+    if !IsDefined(this.m_canvas) && !MordeakCyberwareHUDSystem.EnsureWidgets(player.GetGame()) {
+      FTLog("[MordeakTechnica] PlayMate HUD popup could not be created.");
+      this.Hide();
       return;
     }
 
@@ -480,7 +531,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     this.Refresh(player);
   }
 
-  // Toggle visibility; opening still goes through the equipment and activity checks.
+  // Toggle visibility immediately; cancels any pending delayed auto-open when opening.
   public static func Toggle(player: ref<PlayerPuppet>) -> Bool {
     if !IsDefined(player) {
       return false;
@@ -492,7 +543,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
       return false;
     }
 
-    if hudSystem.m_isOpen || hudSystem.m_delayedOpenPending {
+    if hudSystem.m_isOpen {
       hudSystem.Hide();
       return false;
     }
