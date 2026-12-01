@@ -12,10 +12,6 @@
         <include name="MordeakDollChipHUD" />
     </context>
 
-    <context name="VehicleDriveBase" append="true">
-        <include name="MordeakDollChipHUD" />
-    </context>
-
     <context name="VehiclePassenger" append="true">
         <include name="MordeakDollChipHUD" />
     </context>

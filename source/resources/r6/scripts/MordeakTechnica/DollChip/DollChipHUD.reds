@@ -150,6 +150,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
   private let m_isOpen: Bool;
   private let m_combatBlackboard: ref<IBlackboard>;
   private let m_combatListener: ref<CallbackHandle>;
+  private let m_vehicleListener: ref<CallbackHandle>;
   private let m_backgroundOpacity: Float;
   private let m_delayedOpenPending: Bool;
   private let m_delayedOpenGeneration: Int32;
@@ -230,7 +231,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     return true;
   }
 
-  // Hide the popup immediately when combat starts.
+  // Hide the popup immediately when combat or driving starts.
   private func RegisterCombatListener() -> Void {
     let game: GameInstance = this.GetGameInstance();
     let player: ref<PlayerPuppet> = GameInstance.GetPlayerSystem(game).GetLocalPlayerMainGameObject() as PlayerPuppet;
@@ -249,26 +250,48 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
       this,
       n"OnCombatStateChanged"
     );
+    this.m_vehicleListener = this.m_combatBlackboard.RegisterListenerInt(
+      GetAllBlackboardDefs().PlayerStateMachine.Vehicle,
+      this,
+      n"OnVehicleStateChanged"
+    );
 
-    if player.IsInCombat() {
+    if player.IsInCombat() || MordeakCyberwareHUDSystem.IsPlayerDriving(player) {
       this.Hide();
     }
   }
 
   private func UnregisterCombatListener() -> Void {
-    if IsDefined(this.m_combatBlackboard) && IsDefined(this.m_combatListener) {
-      this.m_combatBlackboard.UnregisterListenerInt(
-        GetAllBlackboardDefs().PlayerStateMachine.Combat,
-        this.m_combatListener
-      );
+    if IsDefined(this.m_combatBlackboard) {
+      if IsDefined(this.m_combatListener) {
+        this.m_combatBlackboard.UnregisterListenerInt(
+          GetAllBlackboardDefs().PlayerStateMachine.Combat,
+          this.m_combatListener
+        );
+      }
+      if IsDefined(this.m_vehicleListener) {
+        this.m_combatBlackboard.UnregisterListenerInt(
+          GetAllBlackboardDefs().PlayerStateMachine.Vehicle,
+          this.m_vehicleListener
+        );
+      }
     }
     this.m_combatBlackboard = null;
     this.m_combatListener = null;
+    this.m_vehicleListener = null;
   }
 
   // Keep the popup closed during combat.
   public cb func OnCombatStateChanged(value: Int32) -> Bool {
     if Equals(IntEnum<gamePSMCombat>(value), gamePSMCombat.InCombat) {
+      this.Hide();
+    }
+    return true;
+  }
+
+  // Keep the popup closed while driving.
+  public cb func OnVehicleStateChanged(value: Int32) -> Bool {
+    if MordeakCyberwareHUDSystem.IsDrivingState(IntEnum<gamePSMVehicle>(value)) {
       this.Hide();
     }
     return true;
@@ -382,7 +405,37 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     }
   }
 
+  private static func IsDrivingState(state: gamePSMVehicle) -> Bool {
+    return Equals(state, gamePSMVehicle.Driving)
+      || Equals(state, gamePSMVehicle.DriverCombat)
+      || Equals(state, gamePSMVehicle.Combat);
+  }
+
+  private static func IsPlayerDriving(player: ref<PlayerPuppet>) -> Bool {
+    let blackboardSystem = GameInstance.GetBlackboardSystem(player.GetGame());
+    if !IsDefined(blackboardSystem) {
+      return false;
+    }
+
+    let psmBlackboard: ref<IBlackboard> = blackboardSystem.GetLocalInstanced(
+      player.GetEntityID(),
+      GetAllBlackboardDefs().PlayerStateMachine
+    );
+    if !IsDefined(psmBlackboard) {
+      return false;
+    }
+
+    let vehicleState: gamePSMVehicle = IntEnum<gamePSMVehicle>(
+      psmBlackboard.GetInt(GetAllBlackboardDefs().PlayerStateMachine.Vehicle)
+    );
+    return MordeakCyberwareHUDSystem.IsDrivingState(vehicleState);
+  }
+
   private static func IsHUDRestricted(player: ref<PlayerPuppet>) -> Bool {
+    if MordeakCyberwareHUDSystem.IsPlayerDriving(player) {
+      return true;
+    }
+
     let game: GameInstance = player.GetGame();
     let sceneSystem: ref<SceneSystem> = GameInstance.GetSceneSystem(game);
     let blackboardSystem = GameInstance.GetBlackboardSystem(game);
