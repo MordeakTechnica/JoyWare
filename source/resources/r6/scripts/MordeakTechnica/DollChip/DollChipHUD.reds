@@ -55,6 +55,17 @@ public class MordeakHUDHeartbeatCallback extends DelayCallback {
   }
 }
 
+public class MordeakHUDAlertBlinkCallback extends DelayCallback {
+  public let m_hudSystem: wref<MordeakCyberwareHUDSystem>;
+  public let m_generation: Int32;
+
+  public func Call() -> Void {
+    if IsDefined(this.m_hudSystem) {
+      this.m_hudSystem.AdvanceAlertBlink(this.m_generation);
+    }
+  }
+}
+
 public class MordeakHUDPreview {
   public let m_background: wref<inkRectangle>;
   public let m_themeRectangles: array<wref<inkRectangle>>;
@@ -132,6 +143,10 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
   private let m_heartbeatAfterbeat: Bool;
   private let m_heartbeatElapsed: Float;
   private let m_heartbeatGeneration: Int32;
+  private let m_alertBlinkActive: Bool;
+  private let m_alertBlinkFadingOut: Bool;
+  private let m_alertBlinkPhase: Float;
+  private let m_alertBlinkGeneration: Int32;
   private let m_isOpen: Bool;
   private let m_combatBlackboard: ref<IBlackboard>;
   private let m_combatListener: ref<CallbackHandle>;
@@ -680,6 +695,7 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     this.m_statusBadge.SetVisible(infectionDetected);
     this.m_statusBackground.SetTintColor(HDRColor(0.0, 0.0, 0.0, 1.0));
     this.m_statusBackground.SetVisible(infectionDetected);
+    this.UpdateAlertBlink(infectionDetected);
     let themeIndex: Int32 = 0;
     while themeIndex < ArraySize(this.m_themeRectangles) {
       this.m_themeRectangles[themeIndex].SetTintColor(
@@ -722,6 +738,76 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     );
     this.UpdateHeartbeat(sicknessCount);
     this.m_canvas.SetVisible(true);
+  }
+
+  private func UpdateAlertBlink(active: Bool) -> Void {
+    if !active {
+      if this.m_alertBlinkActive {
+        this.m_alertBlinkGeneration += 1;
+        this.m_alertBlinkActive = false;
+      }
+      this.m_alertBlinkFadingOut = true;
+      this.m_alertBlinkPhase = 1.0;
+      if IsDefined(this.m_statusBadge) {
+        this.m_statusBadge.SetOpacity(1.0);
+      }
+      return;
+    }
+
+    if !this.m_alertBlinkActive {
+      this.m_alertBlinkGeneration += 1;
+      this.m_alertBlinkActive = true;
+      this.m_alertBlinkFadingOut = true;
+      this.m_alertBlinkPhase = 1.0;
+      if IsDefined(this.m_statusBadge) {
+        this.m_statusBadge.SetOpacity(1.0);
+      }
+      this.ScheduleAlertBlink(this.m_alertBlinkGeneration);
+    }
+  }
+
+  private func ScheduleAlertBlink(generation: Int32) -> Void {
+    let delaySystem = GameInstance.GetDelaySystem(this.GetGameInstance());
+    if !IsDefined(delaySystem) {
+      this.m_alertBlinkActive = false;
+      if IsDefined(this.m_statusBadge) {
+        this.m_statusBadge.SetOpacity(1.0);
+      }
+      return;
+    }
+
+    let callback: ref<MordeakHUDAlertBlinkCallback> = new MordeakHUDAlertBlinkCallback();
+    callback.m_hudSystem = this;
+    callback.m_generation = generation;
+    delaySystem.DelayCallback(callback, 0.05, false);
+  }
+
+  public func AdvanceAlertBlink(generation: Int32) -> Void {
+    if !this.m_isOpen || !this.m_alertBlinkActive || generation != this.m_alertBlinkGeneration {
+      return;
+    }
+    if !IsDefined(this.m_statusBadge) {
+      this.m_alertBlinkActive = false;
+      return;
+    }
+
+    if this.m_alertBlinkFadingOut {
+      this.m_alertBlinkPhase -= 0.05;
+      if this.m_alertBlinkPhase <= 0.0 {
+        this.m_alertBlinkPhase = 0.0;
+        this.m_alertBlinkFadingOut = false;
+      }
+    } else {
+      this.m_alertBlinkPhase += 0.05;
+      if this.m_alertBlinkPhase >= 1.0 {
+        this.m_alertBlinkPhase = 1.0;
+        this.m_alertBlinkFadingOut = true;
+      }
+    }
+
+    let t: Float = ClampF(this.m_alertBlinkPhase, 0.0, 1.0);
+    this.m_statusBadge.SetOpacity(t * t * (3.0 - 2.0 * t));
+    this.ScheduleAlertBlink(generation);
   }
 
   private func UpdateHeartbeat(sicknessCount: Int32) -> Void {
@@ -902,6 +988,13 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
     this.m_heartbeatGeneration += 1;
     this.m_heartbeatActive = false;
     this.m_heartbeatAfterbeat = false;
+    this.m_alertBlinkGeneration += 1;
+    this.m_alertBlinkActive = false;
+    this.m_alertBlinkFadingOut = true;
+    this.m_alertBlinkPhase = 1.0;
+    if IsDefined(this.m_statusBadge) {
+      this.m_statusBadge.SetOpacity(1.0);
+    }
     this.m_isOpen = false;
     if IsDefined(this.m_canvas) {
       this.m_canvas.SetVisible(false);
@@ -1368,8 +1461,10 @@ public class MordeakCyberwareHUDSystem extends ScriptableSystem {
       HDRColor(1.0, 0.0, 0.33, 1.0)
     );
     statusBadge.SetVisible(false);
+    statusBadge.SetFitToContent(false);
     statusBadge.SetHAlign(inkEHorizontalAlign.Center);
     statusBadge.SetHorizontalAlignment(textHorizontalAlignment.Center);
+    statusBadge.SetVerticalAlignment(textVerticalAlignment.Center);
 
     let headerDivider = MordeakCyberwareHUDSystem.CreateRectangle(
       panel,
