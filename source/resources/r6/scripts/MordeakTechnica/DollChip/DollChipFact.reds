@@ -82,7 +82,7 @@ public class DollChipFact {
     let currentPoints: Int32 = DollChipFact.GetPointsForTier(tier);
     let pointsToAward: Int32 = currentPoints - previousPoints;
     if pointsToAward > 0 {
-      playerDevelopmentData.AddDevelopmentPoints(pointsToAward, gamedataDevelopmentPointType.Secondary);
+      playerDevelopmentData.AddDevelopmentPoints(pointsToAward, gamedataDevelopmentPointType.Attribute);
       playerDevelopmentData.AddDevelopmentPoints(pointsToAward, gamedataDevelopmentPointType.Primary);
     }
 

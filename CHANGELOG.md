@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## 2026-12-07
+
+### Fixed
+- **DollChip Attribute Point rewards**: Changed `gamedataDevelopmentPointType.Secondary` to `gamedataDevelopmentPointType.Attribute` in `DollChipFact.reds` so reaching new DollChip tier milestones properly awards both Attribute Points and Perk Points.
+
+### Changed
+- **Nexus Mods image assets**: Resized documentation icon assets (`dollchip_icon.jpg`, `rawdog_icon.jpg`, `velvet_touch_icon.jpg`, `smoothskin_icon.jpg`, `neverlock_icon.jpg`, `skankworks_skunk_v3.png`) from `1024×1024` to `512×512` and added `docs/images/dollchip_hud_preview.png` for Nexus Mods BBCode compatibility.
+
+---
+
 ## 2026-12-01
 
 ### Added
