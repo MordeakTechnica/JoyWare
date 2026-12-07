@@ -41,6 +41,7 @@ Click the controls or use the arrow keys / D-pad to select and adjust settings. 
 
 ## Requirements and compatibility
 
-- RED4ext, redscript, Codeware, ArchiveXL, TweakXL, Input Loader, Cyberware-EX, and Redscript Configuration Framework, including its required dependencies.
+- RED4ext, redscript, Codeware, ArchiveXL, TweakXL, Input Loader, and Redscript Configuration Framework, including its required dependencies.
+- Cyberware-EX is optional (recommended); when installed, it adds an additional Operating System slot unlocked by the Optimization perk so DollChip can be equipped alongside another OS. Without it, DollChip uses the single vanilla OS slot.
 - Negotiable Affection is optional; its telemetry is shown as offline when it is not installed.
 - Night Vision is optional; NeverLock has Night Vision support for Kiroshi Optics Night Vision Mod.

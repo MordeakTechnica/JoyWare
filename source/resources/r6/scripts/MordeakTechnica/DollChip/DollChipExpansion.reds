@@ -1,7 +1,9 @@
 module CyberwareEx.Customization
 
+@if(ModuleExists("CyberwareEx"))
 import CyberwareEx.*
 
+@if(ModuleExists("CyberwareEx"))
 public abstract class UserConfig {
   public static func SlotExpansions() -> array<ExpansionArea> {
     // Keep Cyberware-EX's mode-specific expansions, placing the new slot first among extra OS slots.
