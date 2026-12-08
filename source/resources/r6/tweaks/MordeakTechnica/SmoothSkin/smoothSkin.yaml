@@ -76,6 +76,14 @@ SmoothSkin.SmoothSkin$(tier):
         floatValues: [$(armor), $(physRes), $(mitChance)]
     - !append
       $type: gamedataGameplayLogicPackage_Record
+      stats:
+        - $type: gamedataCombinedStatModifier_Record
+          opSymbol: '*'
+          refObject: Player
+          refStat: BaseStats.Strength
+          statType: BaseStats.Armor
+          modifierType: Additive
+          value: $(armorPerBody)
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         iconPath: UIIcon.Body
@@ -91,17 +99,6 @@ SmoothSkin.SmoothSkin$(tier):
         localizedDescription: LocKey#mordeak_smoothskin_flavor
   statModifiers:
     - !append Items.AdvancedIntegumentarySystemModule_inline0
-    - !append { $type: gamedataConstantStatModifier_Record, modifierType: Additive, statType: BaseStats.Armor, value: $(armor) }
-    - !append { $type: gamedataConstantStatModifier_Record, modifierType: Additive, statType: BaseStats.PhysicalResistance, value: $(physRes) }
-    - !append { $type: gamedataConstantStatModifier_Record, modifierType: Additive, statType: BaseStats.MitigationChance, value: $(mitChance) }
-    - !append
-      $type: gamedataCombinedStatModifier_Record
-      opSymbol: '*'
-      refObject: Player
-      refStat: BaseStats.Strength
-      statType: BaseStats.Armor
-      modifierType: Additive
-      value: $(armorPerBody)
     - !append
       $type: gamedataCombinedStatModifier_Record
       opSymbol: '*'

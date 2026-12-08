@@ -68,8 +68,10 @@ public class DollChipFact {
       return;
     }
 
-    let highestAwardedTier: Int32 = questsSystem.GetFact(n"na_dollchip_highest_tier");
-    if tier <= highestAwardedTier {
+    let highestPerkTier: Int32 = questsSystem.GetFact(n"na_dollchip_highest_tier");
+    let highestAttrTier: Int32 = questsSystem.GetFact(n"na_dollchip_highest_attr_tier");
+    let targetTier: Int32 = Max(tier, highestPerkTier);
+    if targetTier <= 0 || (targetTier <= highestPerkTier && targetTier <= highestAttrTier) {
       return;
     }
 
@@ -78,15 +80,21 @@ public class DollChipFact {
       return;
     }
 
-    let previousPoints: Int32 = DollChipFact.GetPointsForTier(highestAwardedTier);
-    let currentPoints: Int32 = DollChipFact.GetPointsForTier(tier);
-    let pointsToAward: Int32 = currentPoints - previousPoints;
-    if pointsToAward > 0 {
-      playerDevelopmentData.AddDevelopmentPoints(pointsToAward, gamedataDevelopmentPointType.Attribute);
-      playerDevelopmentData.AddDevelopmentPoints(pointsToAward, gamedataDevelopmentPointType.Primary);
+    if targetTier > highestPerkTier {
+      let perkPointsToAward: Int32 = DollChipFact.GetPointsForTier(targetTier) - DollChipFact.GetPointsForTier(highestPerkTier);
+      if perkPointsToAward > 0 {
+        playerDevelopmentData.AddDevelopmentPoints(perkPointsToAward, gamedataDevelopmentPointType.Primary);
+      }
+      questsSystem.SetFact(n"na_dollchip_highest_tier", targetTier);
     }
 
-    questsSystem.SetFact(n"na_dollchip_highest_tier", tier);
+    if targetTier > highestAttrTier {
+      let attrPointsToAward: Int32 = DollChipFact.GetPointsForTier(targetTier) - DollChipFact.GetPointsForTier(highestAttrTier);
+      if attrPointsToAward > 0 {
+        playerDevelopmentData.AddDevelopmentPoints(attrPointsToAward, gamedataDevelopmentPointType.Attribute);
+      }
+      questsSystem.SetFact(n"na_dollchip_highest_attr_tier", targetTier);
+    }
   }
 
   public static func SetFact(player: ref<PlayerPuppet>) -> Int32 {
@@ -96,11 +104,13 @@ public class DollChipFact {
 
     let tier: Int32 = DollChipFact.GetTier(player);
     let questsSystem: ref<QuestsSystem> = GameInstance.GetQuestsSystem(player.GetGame());
+    let hasPreviousTier: Bool = false;
     if IsDefined(questsSystem) {
       questsSystem.SetFact(n"na_dollchip_equipped", tier > 0 ? 1 : 0);
+      hasPreviousTier = questsSystem.GetFact(n"na_dollchip_highest_tier") > 0;
     }
 
-    if tier > 0 {
+    if tier > 0 || hasPreviousTier {
       DollChipFact.AwardPoints(player, tier);
     }
 

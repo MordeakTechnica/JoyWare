@@ -4,14 +4,19 @@ All notable changes to this project are documented in this file.
 
 ---
 
-## 2026-12-07
-
-### Fixed
-- **DollChip Attribute Point rewards**: Changed `gamedataDevelopmentPointType.Secondary` to `gamedataDevelopmentPointType.Attribute` in `DollChipFact.reds` so reaching new DollChip tier milestones properly awards both Attribute Points and Perk Points.
+## 2026-12-07### Fixed
+- **NeverLock optical threat highlight, hostile upload delay, quickhack crit chance & attunement**: Wired NeverLock's `10m → 45m` through-wall enemy/threat highlighting (`KiroshiHighlightEffector` chain based on Kiroshi "The Oracle" optics scaled by tier `scanRange`), added `BaseStats.QuickHackCritChance` (`+5% → +15%`), replaced the nonexistent `BaseStats.EnemyUploadTimeIncrease` with `BaseStats.NPCUploadTime` (`AdditiveMultiplier`, `+10% → +30%`), and moved Intelligence-scaled `BaseStats.BonusQuickHackDamage` into `OnEquip.stats` in `neverLock.yaml`.
+- **RawDog stats & Body attunement**: Moved `BaseStats.Health`, `BaseStats.ThermalResistance`, and `BaseStats.ChemicalResistance` into `OnEquip.stats` and added Body-scaled `BaseStats.HealthOutOfCombatRegenRateAdd` (`Player.Strength * 2`) to the Body Attunement `OnEquip` package in `rawDog.yaml`.
+- **SmoothSkin double-armor & Body attunement**: Removed duplicate item-level `Armor`, `PhysicalResistance`, and `MitigationChance` entries (which caused `Items.ItemArmorToArmor` to double-count flat armor) and moved Body-scaled `BaseStats.Armor` into the Body Attunement `OnEquip` package in `smoothSkin.yaml`.
+- **DollChip quickhack upload scaling & Intelligence attunement**: Fixed `BaseStats.QuickHackUploadTimeDecrease` to use decimal values (`0.10 → 0.30` and `0.005 → 0.015` per Intelligence instead of `10 → 30` / `0.5 → 1.5`) and moved Intelligence-scaled `QuickHackUploadTimeDecrease` into `OnEquip.stats` in `DollChip.yaml`.
+- **Velvet Touch stealth throwing damage, enemy detection speed & Cool attunement**: Replaced the nonexistent `BaseStats.DetectionSpeedDecrease` with `BaseStats.Visibility` (`-0.05 → -0.20`), replaced the nonexistent `BaseStats.StealthThrowingMeleeDamageIncrease` with a `ModifyDamageEffector` (`1.20× → 1.60×`) triggered on thrown stealth hits (`Perks.IsAttackThrownType` + `Prereqs.HitFlag` `Stealth`), and moved Cool-scaled `BaseStats.HeadshotDamageMultiplier` into `OnEquip.stats` in `velvetTouch.yaml`.
+- **DollChip Attribute Point rewards (including retroactive grant)**: Changed `gamedataDevelopmentPointType.Secondary` to `gamedataDevelopmentPointType.Attribute` and added separate `na_dollchip_highest_attr_tier` tracking in `DollChipFact.reds` so existing saves automatically receive any missed Attribute Points on load without re-awarding Perk Points.
 
 ### Changed
-- **Cyberware-EX is now optional (recommended)**: Guarded `DollChipExpansion.reds` with `@if(ModuleExists("CyberwareEx"))` so the mod compiles and runs cleanly without Cyberware-EX (using V's single vanilla OS slot for DollChip), while automatically adding the extra Optimization-unlocked OS slot when Cyberware-EX is installed.
+- **Conflict-free Cyberware-EX integration (now optional & addon-compatible)**: Rewrote `DollChipExpansion.reds` inside `module MordeakTechnica` as a `ScriptableTweak` (`MordeakDollChipSlotTweak`) using `CyberwareHelper.CreateEquipSlotRecord` instead of defining `CyberwareEx.Customization.UserConfig`. This eliminates the duplicate-installation error and makes Mordeak Technica fully compatible with `CyberwareEx.ExtendedMode`, `CyberwareEx-Addon-ExtendedSlots`, `CyberwareEx-Addon-OverrideMode`, custom `CyberwareEx.Customization.reds`, other OS-slot mods, and setups without Cyberware-EX at all.
 - **Nexus Mods image assets**: Resized documentation icon assets (`dollchip_icon.jpg`, `rawdog_icon.jpg`, `velvet_touch_icon.jpg`, `smoothskin_icon.jpg`, `neverlock_icon.jpg`, `skankworks_skunk_v3.png`) from `1024×1024` to `512×512` and added `docs/images/dollchip_hud_preview.png` for Nexus Mods BBCode compatibility.
+
+
 
 ---
 

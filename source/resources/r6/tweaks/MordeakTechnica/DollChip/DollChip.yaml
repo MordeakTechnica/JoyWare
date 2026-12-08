@@ -2,19 +2,19 @@
 # DollChip — Operating System Slot Cyberware
 # ==============================================================================
 
-# intDisp is the Quickhack Upload Time Decrease per Intelligence point; hackSpeed is the flat tier bonus.
+# intDisp / intVal is the Quickhack Upload Time Decrease per Intelligence point; hackSpeed / hackSpeedVal is the flat tier bonus.
 $: &DollChipStats
-  - { tier: Common,            nextTier: DollChip.DollChipCommonPlus,        intDisp: 0.5, hackSpeed: 10, cyberwareCost: 5  }
-  - { tier: CommonPlus,        nextTier: DollChip.DollChipUncommon,           intDisp: 0.6, hackSpeed: 12, cyberwareCost: 5  }
-  - { tier: Uncommon,          nextTier: DollChip.DollChipUncommonPlus,       intDisp: 0.7, hackSpeed: 14, cyberwareCost: 6  }
-  - { tier: UncommonPlus,      nextTier: DollChip.DollChipRare,              intDisp: 0.8, hackSpeed: 16, cyberwareCost: 6  }
-  - { tier: Rare,              nextTier: DollChip.DollChipRarePlus,          intDisp: 0.9, hackSpeed: 18, cyberwareCost: 7  }
-  - { tier: RarePlus,          nextTier: DollChip.DollChipEpic,              intDisp: 1.0, hackSpeed: 20, cyberwareCost: 7  }
-  - { tier: Epic,              nextTier: DollChip.DollChipEpicPlus,          intDisp: 1.1, hackSpeed: 22, cyberwareCost: 8  }
-  - { tier: EpicPlus,          nextTier: DollChip.DollChipLegendary,         intDisp: 1.2, hackSpeed: 24, cyberwareCost: 8  }
-  - { tier: Legendary,         nextTier: DollChip.DollChipLegendaryPlus,     intDisp: 1.3, hackSpeed: 27, cyberwareCost: 9  }
-  - { tier: LegendaryPlus,     nextTier: DollChip.DollChipLegendaryPlusPlus, intDisp: 1.4, hackSpeed: 28, cyberwareCost: 9  }
-  - { tier: LegendaryPlusPlus, nextTier: None,                               intDisp: 1.5, hackSpeed: 30, cyberwareCost: 10 }
+  - { tier: Common,            nextTier: DollChip.DollChipCommonPlus,        intDisp: 0.5, intVal: 0.005, hackSpeed: 10, hackSpeedVal: 0.10, cyberwareCost: 5  }
+  - { tier: CommonPlus,        nextTier: DollChip.DollChipUncommon,           intDisp: 0.6, intVal: 0.006, hackSpeed: 12, hackSpeedVal: 0.12, cyberwareCost: 5  }
+  - { tier: Uncommon,          nextTier: DollChip.DollChipUncommonPlus,       intDisp: 0.7, intVal: 0.007, hackSpeed: 14, hackSpeedVal: 0.14, cyberwareCost: 6  }
+  - { tier: UncommonPlus,      nextTier: DollChip.DollChipRare,              intDisp: 0.8, intVal: 0.008, hackSpeed: 16, hackSpeedVal: 0.16, cyberwareCost: 6  }
+  - { tier: Rare,              nextTier: DollChip.DollChipRarePlus,          intDisp: 0.9, intVal: 0.009, hackSpeed: 18, hackSpeedVal: 0.18, cyberwareCost: 7  }
+  - { tier: RarePlus,          nextTier: DollChip.DollChipEpic,              intDisp: 1.0, intVal: 0.010, hackSpeed: 20, hackSpeedVal: 0.20, cyberwareCost: 7  }
+  - { tier: Epic,              nextTier: DollChip.DollChipEpicPlus,          intDisp: 1.1, intVal: 0.011, hackSpeed: 22, hackSpeedVal: 0.22, cyberwareCost: 8  }
+  - { tier: EpicPlus,          nextTier: DollChip.DollChipLegendary,         intDisp: 1.2, intVal: 0.012, hackSpeed: 24, hackSpeedVal: 0.24, cyberwareCost: 8  }
+  - { tier: Legendary,         nextTier: DollChip.DollChipLegendaryPlus,     intDisp: 1.3, intVal: 0.013, hackSpeed: 27, hackSpeedVal: 0.27, cyberwareCost: 9  }
+  - { tier: LegendaryPlus,     nextTier: DollChip.DollChipLegendaryPlusPlus, intDisp: 1.4, intVal: 0.014, hackSpeed: 28, hackSpeedVal: 0.28, cyberwareCost: 9  }
+  - { tier: LegendaryPlusPlus, nextTier: None,                               intDisp: 1.5, intVal: 0.015, hackSpeed: 30, hackSpeedVal: 0.30, cyberwareCost: 10 }
 # Humanity cost variant (2.0+ standard)
 Variants.DollChip$(tier)HumanityCost:
   $instances: *DollChipStats
@@ -60,7 +60,7 @@ DollChip.DollChip$(tier):
         - $type: gamedataConstantStatModifier_Record
           modifierType: Additive
           statType: BaseStats.QuickHackUploadTimeDecrease
-          value: $(hackSpeed)
+          value: $(hackSpeedVal)
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         localizedDescription: LocKey#mordeak_dollchip_description
@@ -69,6 +69,14 @@ DollChip.DollChip$(tier):
           - BaseStats.QuickHackUploadTimeDecrease
     - !append
       $type: gamedataGameplayLogicPackage_Record
+      stats:
+        - $type: gamedataCombinedStatModifier_Record
+          opSymbol: '*'
+          refObject: Player
+          refStat: BaseStats.Intelligence
+          statType: BaseStats.QuickHackUploadTimeDecrease
+          modifierType: Additive
+          value: $(intVal)
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         iconPath: UIIcon.Intelligence
@@ -82,16 +90,8 @@ DollChip.DollChip$(tier):
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         localizedDescription: LocKey#mordeak_dollchip_flavor
-  # Item-level scaling drives the effect and the AttunementHelper current-total display.
+  # Item-level scaling drives the AttunementHelper current-total display.
   statModifiers:
-    - !append
-      $type: gamedataCombinedStatModifier_Record
-      opSymbol: '*'
-      refObject: Player
-      refStat: BaseStats.Intelligence
-      statType: BaseStats.QuickHackUploadTimeDecrease
-      modifierType: Additive
-      value: $(intDisp)
     - !append
       $type: gamedataCombinedStatModifier_Record
       opSymbol: '*'
@@ -119,7 +119,7 @@ DollChip.DollChip:
         - $type: gamedataConstantStatModifier_Record
           modifierType: Additive
           statType: BaseStats.QuickHackUploadTimeDecrease
-          value: 10
+          value: 0.10
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         localizedDescription: LocKey#mordeak_dollchip_description
@@ -128,6 +128,14 @@ DollChip.DollChip:
           - BaseStats.QuickHackUploadTimeDecrease
     - !append
       $type: gamedataGameplayLogicPackage_Record
+      stats:
+        - $type: gamedataCombinedStatModifier_Record
+          opSymbol: '*'
+          refObject: Player
+          refStat: BaseStats.Intelligence
+          statType: BaseStats.QuickHackUploadTimeDecrease
+          modifierType: Additive
+          value: 0.005
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         iconPath: UIIcon.Intelligence
@@ -142,14 +150,6 @@ DollChip.DollChip:
         $type: gamedataGameplayLogicPackageUIData_Record
         localizedDescription: LocKey#mordeak_dollchip_flavor
   statModifiers:
-    - !append
-      $type: gamedataCombinedStatModifier_Record
-      opSymbol: '*'
-      refObject: Player
-      refStat: BaseStats.Intelligence
-      statType: BaseStats.QuickHackUploadTimeDecrease
-      modifierType: Additive
-      value: 0.5
     - !append
       $type: gamedataCombinedStatModifier_Record
       opSymbol: '*'

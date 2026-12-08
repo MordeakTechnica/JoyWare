@@ -63,12 +63,32 @@ RawDog.RawDog$(tier):
           modifierType: Additive
           statType: BaseStats.HealthOutOfCombatRegenRateAdd
           value: $(regenAddition)
+        - $type: gamedataConstantStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.Health
+          value: $(healthAddition)
+        - $type: gamedataConstantStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.ThermalResistance
+          value: $(resistAddition)
+        - $type: gamedataConstantStatModifier_Record
+          modifierType: Additive
+          statType: BaseStats.ChemicalResistance
+          value: $(resistAddition)
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         localizedDescription: LocKey#rawdog_rawdog_description
         floatValues: [$(regenAddition)]
     - !append
       $type: gamedataGameplayLogicPackage_Record
+      stats:
+        - $type: gamedataCombinedStatModifier_Record
+          opSymbol: '*'
+          refObject: Player
+          refStat: BaseStats.Strength
+          statType: BaseStats.HealthOutOfCombatRegenRateAdd
+          modifierType: Additive
+          value: 2
       UIData:
         $type: gamedataGameplayLogicPackageUIData_Record
         iconPath: UIIcon.Body
@@ -84,9 +104,6 @@ RawDog.RawDog$(tier):
         localizedDescription: LocKey#rawdog_rawdog_flavor
   statModifiers:
     - !append Items.AdvancedCardiovascularSystemModule_inline0
-    - !append { $type: gamedataConstantStatModifier_Record, modifierType: Additive, statType: BaseStats.Health, value: $(healthAddition) }
-    - !append { $type: gamedataConstantStatModifier_Record, modifierType: Additive, statType: BaseStats.ThermalResistance, value: $(resistAddition) }
-    - !append { $type: gamedataConstantStatModifier_Record, modifierType: Additive, statType: BaseStats.ChemicalResistance, value: $(resistAddition) }
     - !append
       $type: gamedataCombinedStatModifier_Record
       opSymbol: '*'

@@ -1,34 +1,41 @@
-module CyberwareEx.Customization
+module MordeakTechnica
 
 @if(ModuleExists("CyberwareEx"))
 import CyberwareEx.*
 
 @if(ModuleExists("CyberwareEx"))
-public abstract class UserConfig {
-  public static func SlotExpansions() -> array<ExpansionArea> {
-    // Keep Cyberware-EX's mode-specific expansions, placing the new slot first among extra OS slots.
-    let expansions: array<ExpansionArea> = DefaultConfig.SlotExpansions();
+public class MordeakDollChipSlotTweak extends ScriptableTweak {
+  protected func OnApply() -> Void {
+    if IsOverrideMode() {
+      return;
+    }
+
+    let equipmentAreaID: TweakDBID = t"EquipmentArea.SystemReplacementCW";
+    let equipmentAreaSlots: array<TweakDBID> = TweakDBInterface.GetForeignKeyArray(equipmentAreaID + t".equipSlots");
+
+    // Avoid adding a duplicate Optimization OS slot if another config already added it.
     let i: Int32 = 0;
-    while i < ArraySize(expansions) {
-      if Equals(expansions[i].equipmentArea, gamedataEquipmentArea.SystemReplacementCW) {
-        let expansion: ExpansionArea = expansions[i];
-        // Intelligence_Central_Milestone_1 is Optimization.
-        ArrayInsert(expansion.extraSlots, 0, ExpansionSlot.Create(gamedataNewPerkType.Intelligence_Central_Milestone_1, 1));
-        expansions[i] = expansion;
-        return expansions;
+    while i < ArraySize(equipmentAreaSlots) {
+      let existingID: TweakDBID = TDBID.Create(s"EquipmentArea.SystemReplacementCW_Slot_\(i)_Perk_Intelligence_Central_Milestone_1_1");
+      if equipmentAreaSlots[i] == existingID {
+        return;
       }
       i += 1;
     }
 
-    // Add the OS area if the default configuration did not include it.
-    let slots: array<ExpansionSlot>;
-    ArrayPush(slots, ExpansionSlot.Create(gamedataNewPerkType.Intelligence_Central_Milestone_1, 1));
-    ArrayPush(expansions, ExpansionArea.Create(gamedataEquipmentArea.SystemReplacementCW, slots));
-    return expansions;
-  }
+    // Intelligence_Central_Milestone_1 is Optimization; append so existing Cyberware-EX slot order stays intact.
+    let extraSlotIndex: Int32 = ArraySize(equipmentAreaSlots);
+    ArrayPush(
+      equipmentAreaSlots,
+      CyberwareHelper.CreateEquipSlotRecord(
+        gamedataEquipmentArea.SystemReplacementCW,
+        extraSlotIndex,
+        gamedataNewPerkType.Intelligence_Central_Milestone_1,
+        1
+      )
+    );
 
-  public static func SlotOverrides() -> array<OverrideArea> = DefaultConfig.SlotOverrides()
-  public static func UpgradePrice() -> Int32 = DefaultConfig.UpgradePrice()
-  public static func ResetPrice() -> Int32 = DefaultConfig.ResetPrice()
-  public static func CombinedAbilityMode() -> Bool = DefaultConfig.CombinedAbilityMode()
+    TweakDBManager.SetFlat(equipmentAreaID + t".equipSlots", equipmentAreaSlots);
+    TweakDBManager.UpdateRecord(equipmentAreaID);
+  }
 }
