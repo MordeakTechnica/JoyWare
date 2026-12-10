@@ -81,7 +81,8 @@ NeverLock.NeverLock$(tier):
   quality: Quality.$(tier)
   displayName: LocKey#mordeak_neverlock_name
   equipArea: EquipmentArea.EyesCW
-  cyberwareType: KiroshiOptics
+  cyberwareType: NeverLock
+  isCoreCW: False
   variants:
     - !append Variants.NeverLock$(tier)HumanityCost
   icon:

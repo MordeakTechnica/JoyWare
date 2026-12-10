@@ -4,7 +4,16 @@ All notable changes to this project are documented in this file.
 
 ---
 
-## 2026-12-07### Fixed
+## 2026-12-10
+
+### Changed
+- **NeverLock Face (`EyesCW`) slotting**: Changed NeverLock's `cyberwareType` from `KiroshiOptics` to `NeverLock` and set `isCoreCW: False` in `neverLock.yaml` so it can be equipped alongside Kiroshi Optics (in Phantom Liberty's 2nd Face slot) and alongside both Kiroshi Optics and the Behavioral Imprint-synced Faceplate when 3+ Face slots are available (e.g. Cyberware-EX Override Mode), and can be freely unequipped.
+
+---
+
+## 2026-12-07
+
+### Fixed
 - **NeverLock optical threat highlight, hostile upload delay, quickhack crit chance & attunement**: Wired NeverLock's `10m → 45m` through-wall enemy/threat highlighting (`KiroshiHighlightEffector` chain based on Kiroshi "The Oracle" optics scaled by tier `scanRange`), added `BaseStats.QuickHackCritChance` (`+5% → +15%`), replaced the nonexistent `BaseStats.EnemyUploadTimeIncrease` with `BaseStats.NPCUploadTime` (`AdditiveMultiplier`, `+10% → +30%`), and moved Intelligence-scaled `BaseStats.BonusQuickHackDamage` into `OnEquip.stats` in `neverLock.yaml`.
 - **RawDog stats & Body attunement**: Moved `BaseStats.Health`, `BaseStats.ThermalResistance`, and `BaseStats.ChemicalResistance` into `OnEquip.stats` and added Body-scaled `BaseStats.HealthOutOfCombatRegenRateAdd` (`Player.Strength * 2`) to the Body Attunement `OnEquip` package in `rawDog.yaml`.
 - **SmoothSkin double-armor & Body attunement**: Removed duplicate item-level `Armor`, `PhysicalResistance`, and `MitigationChance` entries (which caused `Items.ItemArmorToArmor` to double-count flat armor) and moved Body-scaled `BaseStats.Armor` into the Body Attunement `OnEquip` package in `smoothSkin.yaml`.
