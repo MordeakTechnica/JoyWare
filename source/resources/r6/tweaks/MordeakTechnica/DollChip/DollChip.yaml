@@ -72,7 +72,7 @@ DollChip.DollChip$(tier):
       stats:
         - $type: gamedataCombinedStatModifier_Record
           opSymbol: '*'
-          refObject: Player
+          refObject: Self
           refStat: BaseStats.Intelligence
           statType: BaseStats.QuickHackUploadTimeDecrease
           modifierType: Additive
@@ -131,7 +131,7 @@ DollChip.DollChip:
       stats:
         - $type: gamedataCombinedStatModifier_Record
           opSymbol: '*'
-          refObject: Player
+          refObject: Self
           refStat: BaseStats.Intelligence
           statType: BaseStats.QuickHackUploadTimeDecrease
           modifierType: Additive

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 ---
 
+## 2026-12-11
+
+### Fixed
+- **Attunement `OnEquip` `refObject` parity with vanilla**: Changed `OnEquip` attunement `CombinedStatModifier_Record` entries across all 5 JoyWare implants (`DollChip.yaml`, `neverLock.yaml`, `rawDog.yaml`, `smoothSkin.yaml`, `velvetTouch.yaml`) from `refObject: Player` to `refObject: Self` to match vanilla `Attunements.*` records (while keeping `refObject: Player` on item-level `BaseStats.AttunementHelper` `statModifiers` to match vanilla `Items.AdvancedBiomonitorCommon_inline7`).
+
+---
+
 ## 2026-12-10
 
 ### Changed

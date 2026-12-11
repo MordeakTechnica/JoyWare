@@ -118,7 +118,7 @@ NeverLock.NeverLock$(tier):
       stats:
         - $type: gamedataCombinedStatModifier_Record
           opSymbol: '*'
-          refObject: Player
+          refObject: Self
           refStat: BaseStats.Intelligence
           statType: BaseStats.BonusQuickHackDamage
           modifierType: Additive

@@ -79,7 +79,7 @@ SmoothSkin.SmoothSkin$(tier):
       stats:
         - $type: gamedataCombinedStatModifier_Record
           opSymbol: '*'
-          refObject: Player
+          refObject: Self
           refStat: BaseStats.Strength
           statType: BaseStats.Armor
           modifierType: Additive

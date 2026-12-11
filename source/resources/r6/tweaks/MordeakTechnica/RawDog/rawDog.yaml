@@ -84,7 +84,7 @@ RawDog.RawDog$(tier):
       stats:
         - $type: gamedataCombinedStatModifier_Record
           opSymbol: '*'
-          refObject: Player
+          refObject: Self
           refStat: BaseStats.Strength
           statType: BaseStats.HealthOutOfCombatRegenRateAdd
           modifierType: Additive
